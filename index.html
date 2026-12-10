@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101318">
+<meta name="description" content="Barber Shop Electro - احجز عند حلاقك في الجزائر">
+<title>Barber Shop Electro | BSE</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161d27;--line:#293444;--txt:#f4f6f8;--muted:#aab4c2;--gold:#e5b84b;--green:#42c58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Tahoma,Arial,sans-serif}
+.wrap{width:min(1100px,92%);margin:auto}.top{position:sticky;top:0;background:#101318ed;border-bottom:1px solid var(--line);z-index:3;backdrop-filter:blur(10px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}.brand{font-weight:900;color:var(--gold);font-size:20px}
+button,input,textarea{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:700}
+.primary{background:var(--gold);color:#171717}.secondary{background:#263242;color:var(--txt);border:1px solid var(--line)}.danger{background:#512d35;color:#fff}
+main{padding:28px 0 60px}.hero{padding:26px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#1c2735,#141922)}
+h1{font-size:clamp(26px,5vw,42px);margin:0 0 10px}.muted{color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+.field{width:100%;padding:12px;background:#0e141c;color:var(--txt);border:1px solid var(--line);border-radius:10px;margin:6px 0 12px}
+label{display:block;color:var(--muted);font-size:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{font-size:12px;color:var(--green)}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#202b39;color:#dce5ef;margin:12px 0;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:5}.modal.show{display:grid}.modalbox{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.row{grid-template-columns:1fr}nav{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="top"><nav class="wrap"><div class="brand">✂ Barber Shop Electro</div><div class="actions" style="margin:0"><button id="googleBtn" class="primary">الدخول بواسطة Google</button><button id="logoutBtn" class="secondary hidden">خروج</button></div></nav></div>
+<main class="wrap">
+<section class="hero">
+<h1>احجز عند حلاقك بسهولة</h1>
+<p class="muted">اكتشف صالونات الحلاقة، شاهد الخدمات والأسعار، وافتح موقع الحلاق على الخريطة.</p>
+<div id="authState" class="notice">لم تسجل الدخول بعد. يمكنك تصفح الحلاقين، ويلزم تسجيل الدخول لإضافة ملفك المهني.</div>
+<div class="actions"><button class="primary" id="showBarberForm">سجّل محلك كحلاق</button><button class="secondary" id="reloadBtn">تحديث القائمة</button></div>
+</section>
+
+<section>
+<div class="section-head"><h2>الحلاقون المعتمدون</h2><span class="muted" id="count">0</span></div>
+<div class="grid" id="barberList"><div class="card muted">جاري تحميل الحلاقين...</div></div>
+</section>
+
+<section class="card hidden" id="barberFormCard" style="margin-top:24px">
+<div class="section-head"><h2>ملف الحلاق</h2><button class="secondary" id="closeForm">إغلاق</button></div>
+<p class="muted">سيظهر ملفك للعامة بعد مراجعة المؤسس والموافقة عليه. لا تضع معلومات حساسة.</p>
+<form id="barberForm">
+<label>اسم المحل أو الحلاق<input class="field" id="shopName" maxlength="90" required></label>
+<label>الولاية والبلدية<input class="field" id="city" maxlength="100" required placeholder="مثال: البليدة، وسط المدينة"></label>
+<label>العنوان لعرضه على الخريطة<textarea class="field" id="address" maxlength="250" required placeholder="اكتب عنوان المحل بدقة"></textarea></label>
+<div class="row"><label>السعر يبدأ من (دج)<input class="field" id="price" type="number" min="0" max="100000" required></label><label>رقم الهاتف اختياري<input class="field" id="phone" type="tel" maxlength="25"></label></div>
+<label>وصف مختصر<input class="field" id="description" maxlength="300"></label>
+<button class="primary" type="submit">إرسال للمراجعة</button>
+</form>
+<div id="formMessage" class="notice hidden"></div>
+</section>
+</main>
+<footer><div class="wrap">© 2026 Barber Shop Electro · نسخة بداية مرتبطة بـ Supabase</div></footer>
+
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+<div class="modalbox"><div class="section-head"><h2 id="detailTitle">صفحة الحلاق</h2><button class="secondary" id="closeDetail">إغلاق</button></div><div id="detailContent"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+/*
+  ضع Project URL و Publishable/anon key من Supabase هنا.
+  المفتاح العام مسموح في المتصفح فقط مع RLS مفعّل.
+  ممنوع وضع service_role أو Google Client Secret في هذا الملف.
+*/
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL';
+const SUPABASE_PUBLISHABLE_KEY = 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY';
+
+const configReady = SUPABASE_URL.startsWith('https://') &&
+  !SUPABASE_URL.includes('PASTE_') &&
+  !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_');
+
+const sb = configReady
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    })
+  : null;
+
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let barberCache = [];
+
+function message(text, target='authState') {
+  const el = $(target);
+  el.textContent = text;
+  el.classList.remove('hidden');
+}
+function escapeHTML(value='') {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function mapUrl(address, city) {
+  const query = [address, city, 'Algeria'].filter(Boolean).join(', ');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+}
+
+async function signInGoogle() {
+  if (!sb) return message('أضف إعدادات Supabase أولاً في أعلى ملف index.html.');
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin + window.location.pathname }
+  });
+  if (error) message('تعذر تسجيل الدخول: ' + error.message);
+}
+async function signOut() {
+  if (!sb) return;
+  const { error } = await sb.auth.signOut();
+  if (error) message('تعذر تسجيل الخروج: ' + error.message);
+}
+
+async function loadSession() {
+  if (!sb) {
+    message('الإعداد غير مكتمل: أدخل رابط مشروع Supabase والمفتاح العام أولاً.');
+    $('barberList').innerHTML = '<div class="card muted">بعد ربط Supabase ستظهر هنا ملفات الحلاقين الموافق عليها.</div>';
+    return;
+  }
+  const { data: { session }, error } = await sb.auth.getSession();
+  if (error) message('خطأ في الجلسة: ' + error.message);
+  currentUser = session?.user ?? null;
+  updateAuthUI();
+  await loadBarbers();
+}
+function updateAuthUI() {
+  $('googleBtn').classList.toggle('hidden', !!currentUser);
+  $('logoutBtn').classList.toggle('hidden', !currentUser);
+  $('authState').textContent = currentUser
+    ? 'مسجل الدخول: ' + (currentUser.email || 'حساب Google')
+    : 'لم تسجل الدخول بعد. يمكنك تصفح الحلاقين.';
+}
+async function loadBarbers() {
+  if (!sb) return;
+  $('barberList').innerHTML = '<div class="card muted">جاري التحميل...</div>';
+  const { data, error } = await sb.from('barber_profiles')
+    .select('id,shop_name,city,address,starting_price,phone,description,created_at')
+    .eq('status','approved').order('created_at',{ascending:false}).limit(60);
+  if (error) {
+    $('barberList').innerHTML = '<div class="card">تعذر تحميل الحلاقين. تحقق من تشغيل ملف schema.sql في Supabase.</div>';
+    console.error(error);
+    return;
+  }
+  barberCache = data || [];
+  $('count').textContent = barberCache.length + ' حلاق';
+  if (!barberCache.length) {
+    $('barberList').innerHTML = '<div class="card muted">لا توجد ملفات معتمدة بعد.</div>';
+    return;
+  }
+  $('barberList').innerHTML = barberCache.map((b,i) => `
+    <article class="card">
+      <h3>${escapeHTML(b.shop_name)}</h3>
+      <p class="muted">${escapeHTML(b.city)}</p>
+      <p>يبدأ السعر من <b>${Number(b.starting_price).toLocaleString('ar-DZ')} دج</b></p>
+      <div class="actions">
+        <button class="primary" data-detail="${i}">صفحة الحلاق</button>
+        <a href="${mapUrl(b.address,b.city)}" target="_blank" rel="noopener noreferrer"><button class="secondary" type="button">فتح الخريطة</button></a>
+      </div>
+    </article>`).join('');
+  $('barberList').querySelectorAll('[data-detail]').forEach(btn => {
+    btn.addEventListener('click', () => showBarber(barberCache[Number(btn.dataset.detail)]));
+  });
+}
+function showBarber(b) {
+  $('detailTitle').textContent = b.shop_name;
+  $('detailContent').innerHTML = `
+    <p><b>الموقع:</b> ${escapeHTML(b.city)}</p>
+    <p><b>العنوان:</b> ${escapeHTML(b.address)}</p>
+    <p><b>السعر الابتدائي:</b> ${Number(b.starting_price).toLocaleString('ar-DZ')} دج</p>
+    <p>${escapeHTML(b.description || '')}</p>
+    ${b.phone ? `<p><b>الهاتف:</b> ${escapeHTML(b.phone)}</p>` : ''}
+    <div class="actions">
+      <a href="${mapUrl(b.address,b.city)}" target="_blank" rel="noopener noreferrer"><button class="primary" type="button">فتح موقع الحلاق على Google Maps</button></a>
+    </div>`;
+  $('detailModal').classList.add('show');
+}
+function openBarberForm() {
+  if (!currentUser) return message('سجّل الدخول بواسطة Google أولاً لإرسال ملف الحلاق.');
+  $('barberFormCard').classList.remove('hidden');
+  $('barberFormCard').scrollIntoView({behavior:'smooth'});
+}
+
+$('googleBtn').addEventListener('click', signInGoogle);
+$('logoutBtn').addEventListener('click', signOut);
+$('reloadBtn').addEventListener('click', loadBarbers);
+$('showBarberForm').addEventListener('click', openBarberForm);
+$('closeForm').addEventListener('click', ()=>$('barberFormCard').classList.add('hidden'));
+$('closeDetail').addEventListener('click', ()=>$('detailModal').classList.remove('show'));
+$('detailModal').addEventListener('click', e => {
+  if (e.target === $('detailModal')) $('detailModal').classList.remove('show');
+});
+$('barberForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!sb || !currentUser) return message('يجب تسجيل الدخول أولاً.','formMessage');
+  const payload = {
+    owner_id: currentUser.id,
+    shop_name: $('shopName').value.trim(),
+    city: $('city').value.trim(),
+    address: $('address').value.trim(),
+    starting_price: Number($('price').value),
+    phone: $('phone').value.trim() || null,
+    description: $('description').value.trim() || null
+  };
+  if (!payload.shop_name || !payload.city || !payload.address ||
+      !Number.isFinite(payload.starting_price) || payload.starting_price < 0) {
+    return message('تحقق من الحقول المطلوبة.','formMessage');
+  }
+  const { error } = await sb.from('barber_profiles').insert(payload);
+  if (error) return message('لم يتم الإرسال: ' + error.message,'formMessage');
+  message('تم إرسال ملفك للمراجعة. لن يظهر للعامة حتى يوافق عليه المؤسس.','formMessage');
+  $('barberForm').reset();
+});
+if (sb) {
+  sb.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user ?? null;
+    updateAuthUI();
+  });
+}
+loadSession();
+</script>
+</body>
+</html>
